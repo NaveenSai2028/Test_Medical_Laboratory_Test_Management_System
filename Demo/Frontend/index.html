@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Laboratory Test Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 28px 16px;
+        }
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        header h1 {
+            font-size: 1.9rem;
+            color: #0f172a;
+        }
+        header p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            color: #334155;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.94rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #0369a1;
+        }
+        .btn-secondary {
+            background-color: #64748b;
+            color: #ffffff;
+        }
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+        .btn-edit {
+            background-color: #f59e0b;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+            margin-right: 6px;
+        }
+        .btn-edit:hover {
+            background-color: #d97706;
+        }
+        .btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+        }
+        .btn-delete:hover {
+            background-color: #dc2626;
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+        }
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            max-width: 240px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .badge-true { background: #dcfce7; color: #166534; }
+        .badge-false { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Medical Laboratory Test Management System</h1>
+        <p>Spring Boot + MySQL + REST API Full Stack Application</p>
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Add / Update Laboratory Test Form -->
+    <div class="card">
+        <h2 id="formHeading">Add New Laboratory Test</h2>
+        <form id="testForm" novalidate>
+            <input type="hidden" id="testId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="testName">Test Name *</label>
+                    <input type="text" id="testName" placeholder="e.g., Complete Blood Count (CBC)" required>
+                </div>
+                <div class="form-group">
+                    <label for="testCode">Test Code (Unique) *</label>
+                    <input type="text" id="testCode" placeholder="e.g., LAB-CBC-01" required>
+                </div>
+                <div class="form-group">
+                    <label for="testCategory">Test Category *</label>
+                    <select id="testCategory" required>
+                        <option value="Hematology">Hematology</option>
+                        <option value="Biochemistry">Biochemistry</option>
+                        <option value="Microbiology">Microbiology</option>
+                        <option value="Pathology">Pathology</option>
+                        <option value="Endocrinology">Endocrinology</option>
+                        <option value="Radiology">Radiology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sampleType">Sample Type *</label>
+                    <select id="sampleType" required>
+                        <option value="Blood">Blood</option>
+                        <option value="Urine">Urine</option>
+                        <option value="Serum">Serum</option>
+                        <option value="Swab">Swab</option>
+                        <option value="Sputum">Sputum</option>
+                        <option value="Tissue">Tissue</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="testPrice">Test Price (₹) *</label>
+                    <input type="number" id="testPrice" min="1" step="0.01" placeholder="e.g., 550" required>
+                </div>
+                <div class="form-group">
+                    <label for="reportDeliveryHours">Report Delivery (Hours) *</label>
+                    <input type="number" id="reportDeliveryHours" min="1" placeholder="e.g., 12" required>
+                </div>
+                <div class="form-group">
+                    <label for="preparationInstructions">Preparation Instructions</label>
+                    <input type="text" id="preparationInstructions" placeholder="e.g., 10-12 hours fasting required">
+                </div>
+                <div class="form-group">
+                    <label for="isAvailable">Availability Status *</label>
+                    <select id="isAvailable" required>
+                        <option value="true">Available</option>
+                        <option value="false">Unavailable</option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn-primary" id="saveBtn">Add Test</button>
+                <button type="button" class="btn-secondary" id="cancelBtn" style="display: none;" onclick="resetForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Laboratory Tests Table -->
+    <div class="card">
+        <h2>Available Laboratory Tests</h2>
+        <div class="search-bar">
+            <input type="number" id="searchIdInput" placeholder="Search by Test ID...">
+            <button type="button" class="btn-primary" onclick="searchById()">Find by ID</button>
+            <button type="button" class="btn-secondary" onclick="fetchTests()">Show All</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test ID</th>
+                        <th>Test Name</th>
+                        <th>Test Code</th>
+                        <th>Category</th>
+                        <th>Sample Type</th>
+                        <th>Price (₹)</th>
+                        <th>Delivery (Hrs)</th>
+                        <th>Preparation Instructions</th>
+                        <th>Available</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="testTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:8080/api/laboratory-tests";
+
+    document.addEventListener("DOMContentLoaded", fetchTests);
+
+    function showAlert(message, isError = false) {
+        const alertBox = document.getElementById("alertBox");
+        alertBox.textContent = message;
+        alertBox.className = isError ? "alert alert-error" : "alert alert-success";
+        alertBox.style.display = "block";
+        setTimeout(() => {
+            alertBox.style.display = "none";
+        }, 4500);
+    }
+
+    // GET: Retrieve all tests
+    async function fetchTests() {
+        document.getElementById("searchIdInput").value = "";
+        try {
+            const response = await fetch(API_BASE);
+            if (!response.ok) throw new Error("Failed to fetch tests");
+            const tests = await response.json();
+            renderTable(tests);
+        } catch (err) {
+            showAlert("Unable to load laboratory tests. Ensure Spring Boot is running on port 8080.", true);
+        }
+    }
+
+    // GET by ID: Retrieve single test
+    async function searchById() {
+        const id = document.getElementById("searchIdInput").value.trim();
+        if (!id) {
+            fetchTests();
+            return;
+        }
+        try {
+            const response = await fetch(`${API_BASE}/${id}`);
+            if (response.ok) {
+                const test = await response.json();
+                renderTable([test]);
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Laboratory test not found.", true);
+                renderTable([]);
+            }
+        } catch (err) {
+            showAlert("Error searching test by ID.", true);
+        }
+    }
+
+    function renderTable(tests) {
+        const tbody = document.getElementById("testTableBody");
+        tbody.innerHTML = "";
+
+        if (tests.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b;">No laboratory tests found.</td></tr>`;
+            return;
+        }
+
+        tests.forEach(t => {
+            const available = Boolean(t.isAvailable);
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${t.testId}</td>
+                <td><strong>${t.testName}</strong></td>
+                <td>${t.testCode}</td>
+                <td>${t.testCategory}</td>
+                <td>${t.sampleType}</td>
+                <td>₹${Number(t.testPrice).toFixed(2)}</td>
+                <td>${t.reportDeliveryHours} hrs</td>
+                <td>${t.preparationInstructions || "No special preparation"}</td>
+                <td><span class="badge badge-${available}">${available ? "Available" : "Unavailable"}</span></td>
+                <td style="white-space:nowrap;">
+                    <button class="btn-edit" onclick="editTest(${t.testId})">Edit</button>
+                    <button class="btn-delete" onclick="deleteTest(${t.testId})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // POST & PUT: Create or Update test
+    document.getElementById("testForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const id = document.getElementById("testId").value;
+        const testName = document.getElementById("testName").value.trim();
+        const testCode = document.getElementById("testCode").value.trim();
+        const testCategory = document.getElementById("testCategory").value;
+        const sampleType = document.getElementById("sampleType").value;
+        const testPriceRaw = document.getElementById("testPrice").value;
+        const testPrice = parseFloat(testPriceRaw);
+        const deliveryRaw = document.getElementById("reportDeliveryHours").value;
+        const reportDeliveryHours = parseInt(deliveryRaw, 10);
+        const preparationInstructions = document.getElementById("preparationInstructions").value.trim();
+        const isAvailable = document.getElementById("isAvailable").value === "true";
+
+        if (!testName || !testCode) {
+            showAlert("Validation Error: Test Name and Test Code are required.", true);
+            return;
+        }
+        if (testPriceRaw === "" || isNaN(testPrice) || testPrice <= 0) {
+            showAlert("Validation Error: Test Price must be greater than 0.", true);
+            return;
+        }
+        if (deliveryRaw === "" || isNaN(reportDeliveryHours) || reportDeliveryHours <= 0) {
+            showAlert("Validation Error: Report Delivery Hours must be greater than 0.", true);
+            return;
+        }
+
+        const payload = {
+            testId: id ? Number(id) : null,
+            testName,
+            testCode,
+            testCategory,
+            sampleType,
+            testPrice,
+            reportDeliveryHours,
+            preparationInstructions,
+            isAvailable
+        };
+
+        const method = id ? "PUT" : "POST";
+        const url = id ? `${API_BASE}/${id}` : API_BASE;
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showAlert(id ? "Laboratory test updated successfully!" : "Laboratory test added successfully!");
+                resetForm();
+                fetchTests();
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Failed to save laboratory test.", true);
+            }
+        } catch (err) {
+            showAlert("Network error while communicating with the server.", true);
+        }
+    });
+
+    // Load test into form for editing
+    async function editTest(id) {
+        try {
+            const response = await fetch(`${API_BASE}/${id}`);
+            if (!response.ok) {
+                showAlert("Laboratory test not found.", true);
+                return;
+            }
+            const t = await response.json();
+            document.getElementById("testId").value = t.testId;
+            document.getElementById("testName").value = t.testName;
+            document.getElementById("testCode").value = t.testCode;
+            document.getElementById("testCategory").value = t.testCategory;
+            document.getElementById("sampleType").value = t.sampleType;
+            document.getElementById("testPrice").value = t.testPrice;
+            document.getElementById("reportDeliveryHours").value = t.reportDeliveryHours;
+            document.getElementById("preparationInstructions").value = t.preparationInstructions || "";
+            document.getElementById("isAvailable").value = String(Boolean(t.isAvailable));
+
+            document.getElementById("formHeading").textContent = `Edit Laboratory Test (ID: ${t.testId})`;
+            document.getElementById("saveBtn").textContent = "Update Test";
+            document.getElementById("cancelBtn").style.display = "inline-block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+            showAlert("Error loading laboratory test details.", true);
+        }
+    }
+
+    // DELETE: Remove test
+    async function deleteTest(id) {
+        if (!confirm(`Are you sure you want to delete Test ID ${id}?`)) return;
+
+        try {
+            const response = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+            if (response.ok) {
+                showAlert("Laboratory test deleted successfully!");
+                fetchTests();
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Failed to delete laboratory test.", true);
+            }
+        } catch (err) {
+            showAlert("Error deleting laboratory test.", true);
+        }
+    }
+
+    function resetForm() {
+        document.getElementById("testForm").reset();
+        document.getElementById("testId").value = "";
+        document.getElementById("formHeading").textContent = "Add New Laboratory Test";
+        document.getElementById("saveBtn").textContent = "Add Test";
+        document.getElementById("cancelBtn").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
